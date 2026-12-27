@@ -298,6 +298,12 @@ FILESYS(RESULT,ARGS) ; Handle filesystem/*
  N ISCACHE S ISCACHE=$L($SY,":")=2
  N PATH
  ;
+ ; Prevent path traversal: refuse any path that has a ".." segment (Issue #67)
+ ; NB1: Symbolic links under the home directory are still followed, as the user may have put them there.
+ ;      That is also why we don't resolve the ".." and compare the results: link/../x is not x.
+ ; NB2: We don't URL decode file system paths, so an encoded ".." is just a file name that won't be found.
+ I ("/"_$TR($G(ARGS("*")),"\","/")_"/")["/../" D setError^%webutils(404,"File not found") QUIT
+ ;
  ; Where is our home? If any home!
  I ('$G(NOGBL)),($G(^%webhome)'="") D
  . I ISGTM S $ZD=^%webhome ; GT.M
