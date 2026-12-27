@@ -347,6 +347,11 @@ one, which we saw above, is to return a "scalar" value.
 	set result=5
 	set result("mime")="text/plain; charset=utf-8"
 
+**Warning**: If the unsubscripted `result` starts with `^`, it is taken as the
+name of a global, which is sent and then killed (see below). Never put data that
+comes from the client or from the database there; use `result(1)` instead, which
+is always sent as is.
+
 If we want to return an array, there are several ways to do this.
 
 The simplest way is to subscript the result with 1,2,3 etc.

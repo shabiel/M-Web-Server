@@ -85,6 +85,16 @@ tdecodeutf8 ; @TEST Test Decode UTF-8 URL
  do CHKTF^%ut(return="こにちは")
  quit
  ;
+tcaret ; @TEST Client data starting with ^ is returned as is (Issue #68)
+ kill ^webcaret
+ set ^webcaret(1)="global data"
+ new return set return=$$curlAsIs("test/utf8/get?foo=%5Ewebcaret")
+ do CHKTF^%ut(return["^webcaret")
+ do CHKTF^%ut(return'["global data","global was read")
+ do CHKTF^%ut($d(^webcaret),"global was killed")
+ kill ^webcaret
+ quit
+ ;
 tencdecutf8 ; @TEST Encode and Decode UTF-8
  n x s x="foo=Å"
  do CHKEQ^%ut(x,$$URLDEC^%webutils($$URLENC^%webutils(x)))
