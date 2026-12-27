@@ -1,6 +1,11 @@
 # M Web Server
 This source tree represents a web (HTTP) server implemented in the M language.
 
+# Deprecation Notice
+This code is not getting much attention from me today. A fork under YottaDB is
+getting attention: https://gitlab.com/YottaDB/Util/YDB-Web-Server. If you use the
+server under GT.M or YottaDB, I would encourage you to migrate.
+
 ## Purpose
 The MUMPS Advanced Shell MUMPS Web Server (MWS) provides for a way to serve web
 services from the MUMPS Database. It does that by mapping URLs to MUMPS
