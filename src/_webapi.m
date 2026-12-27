@@ -56,7 +56,9 @@ gloreturn(result,args) ; GET /test/gloreturn - Used by Unit Tests to ensure Glob
  quit
  ;
 utf8get(res,params) ; /test/utf8/get
- set res=params("foo")
+ ; Client data must go in a subscripted node: an unsubscripted value starting with ^ is
+ ; taken as the name of a global to send and then kill (Issue #68)
+ set res(1)=params("foo")
  set res("mime")="text/plain; charset=UTF-8"
  quit
  ;
