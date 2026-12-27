@@ -400,6 +400,39 @@ tHomePage ; @Test Getting index.html page
  set ^%webhome=oldDir
  quit
  ;
+tPathTraversal ; @TEST Path traversal is not allowed (Issue #67)
+ new oldDir set oldDir=$g(^%webhome)
+ open "p":(shell="/bin/sh":command="mkdir -p /tmp/goodpath/sub /tmp/badpath/dir && ln -sfn /tmp/badpath/dir /tmp/goodpath/link")::"pipe"
+ use "p" close "p"
+ new f
+ for f="/tmp/goodpath/myfile.txt","/tmp/goodpath/a..b.txt","/tmp/badpath/dir/linked.txt" open f:newversion use f write "good file",! close f
+ set f="/tmp/badpath/myfile.txt" open f:newversion use f write "bad file",! close f
+ set ^%webhome="/tmp/goodpath/"
+ ;
+ ; Need to use curl's --path-as-is, which is not exposed in the plugin
+ new url,return
+ ; These must still work, including symbolic links
+ for url="myfile.txt","a..b.txt","link/linked.txt" do
+ . set return=$$curlAsIs(url)
+ . do CHKTF^%ut(return["good file",url)
+ . do CHKTF^%ut(return["HTTP 200",url)
+ ;
+ ; These must not
+ for url="../badpath/myfile.txt","sub/../../badpath/myfile.txt","link/../myfile.txt","..\badpath/myfile.txt","%2e%2e/badpath/myfile.txt","..%2fbadpath/myfile.txt","%c0%ae%c0%ae/badpath/myfile.txt",".." do
+ . set return=$$curlAsIs(url)
+ . do CHKTF^%ut(return'["bad file","path traversed: "_url)
+ . do CHKTF^%ut(return["HTTP 404",url)
+ set ^%webhome=oldDir
+ quit
+ ;
+curlAsIs(url) ; [Private] $$ Get url without curl normalizing the path; returns body followed by HTTP status
+ new x,return set return=""
+ open "p":(shell="/bin/sh":command="curl -sS -m 5 --path-as-is -w '\nHTTP %{http_code}\n' 'http://127.0.0.1:55728/"_url_"'":readonly)::"pipe"
+ use "p"
+ for  read x quit:$zeof  set return=return_x_$c(10)
+ close "p"
+ quit return
+ ;
 tINIT ; @TEST Test Fileman INIT code
  if $text(^DI)="" quit  ; no fileman
  ;
